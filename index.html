@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>vibes</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Fragment+Mono&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0d;
+      --surface: #141414;
+      --border: rgba(255,255,255,0.07);
+      --text: rgba(255,255,255,0.55);
+      --text-dim: rgba(255,255,255,0.2);
+      --accent: rgba(255,255,255,0.85);
+      --gap: 10px;
+    }
+
+    html { background: var(--bg); }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'EB Garamond', Georgia, serif;
+      min-height: 100vh;
+    }
+
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 18px 24px 16px;
+      background: linear-gradient(to bottom, #0d0d0ddd 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    header h1 {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-weight: 400;
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--accent);
+      letter-spacing: 0.01em;
+      pointer-events: all;
+    }
+
+    #count {
+      font-family: 'Fragment Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.08em;
+    }
+
+    #grid {
+      padding: var(--gap);
+      columns: 5 180px;
+      column-gap: var(--gap);
+    }
+
+    .item {
+      break-inside: avoid;
+      margin-bottom: var(--gap);
+      position: relative;
+      overflow: hidden;
+      border-radius: 3px;
+      cursor: pointer;
+      background: var(--surface);
+    }
+
+    .item img {
+      display: block;
+      width: 100%;
+      height: auto;
+      transition: opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    .item img.loaded { opacity: 1; }
+
+    .item::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0);
+      transition: background 0.2s ease;
+    }
+
+    .item:hover::after {
+      background: rgba(0,0,0,0.15);
+    }
+
+    .item .meta {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 24px 10px 8px;
+      background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      font-family: 'Fragment Mono', monospace;
+      font-size: 0.6rem;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.04em;
+      z-index: 1;
+    }
+
+    .item:hover .meta { opacity: 1; }
+
+    .item .meta a {
+      color: rgba(255,255,255,0.4);
+      text-decoration: none;
+    }
+
+    .item .meta a:hover { color: rgba(255,255,255,0.8); }
+
+    /* Skeleton shimmer for loading */
+    .item.skeleton {
+      height: 160px;
+      background: linear-gradient(90deg, var(--surface) 25%, #1e1e1e 50%, var(--surface) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0,0,0,0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #lightbox.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    #lightbox img {
+      max-width: min(90vw, 1200px);
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: 2px;
+    }
+
+    #lightbox-close {
+      position: absolute;
+      top: 20px; right: 24px;
+      font-family: 'Fragment Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      cursor: pointer;
+      letter-spacing: 0.1em;
+      background: none;
+      border: none;
+      padding: 4px 8px;
+    }
+
+    #lightbox-close:hover { color: var(--accent); }
+
+    #empty {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    #empty p {
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--text-dim);
+      line-height: 1.8;
+    }
+
+    #empty code {
+      font-family: 'Fragment Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 2px;
+    }
+
+    @media (max-width: 600px) {
+      #grid { columns: 2 140px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>vibes</h1>
+  <span id="count"></span>
+</header>
+
+<div id="grid"></div>
+
+<div id="empty">
+  <p>nothing saved yet.<br><br>
+  install the extension and<br>start capturing.</p>
+</div>
+
+<div id="lightbox">
+  <button id="lightbox-close">esc</button>
+  <img id="lightbox-img" src="" alt=""/>
+</div>
+
+<script>
+  const MANIFEST_URL = './index.json';
+  const grid = document.getElementById('grid');
+  const countEl = document.getElementById('count');
+  const empty = document.getElementById('empty');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+
+  async function load() {
+    let items = [];
+    try {
+      const res = await fetch(MANIFEST_URL + '?t=' + Date.now());
+      if (res.ok) items = await res.json();
+    } catch (e) {
+      // no manifest yet — show empty state
+    }
+
+    if (items.length === 0) {
+      empty.style.display = 'block';
+      countEl.textContent = '0 saved';
+      return;
+    }
+
+    countEl.textContent = items.length + ' saved';
+
+    // newest first
+    items.sort((a, b) => b.timestamp - a.timestamp);
+
+    items.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'item';
+
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.alt = '';
+      img.onload = () => img.classList.add('loaded');
+      img.src = item.path;
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const date = new Date(item.timestamp).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' });
+      meta.innerHTML = item.source_url
+        ? `${date} · <a href="${item.source_url}" target="_blank" rel="noopener">${truncate(item.source_url, 32)}</a>`
+        : date;
+
+      div.appendChild(img);
+      div.appendChild(meta);
+      div.addEventListener('click', () => openLightbox(item.path));
+      grid.appendChild(div);
+    });
+  }
+
+  function truncate(str, n) {
+    try {
+      const url = new URL(str);
+      const s = url.hostname + url.pathname;
+      return s.length > n ? s.slice(0, n) + '…' : s;
+    } catch { return str.slice(0, n); }
+  }
+
+  function openLightbox(src) {
+    lightboxImg.src = src;
+    lightbox.classList.add('open');
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+  }
+
+  document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  load();
+</script>
+</body>
+</html>

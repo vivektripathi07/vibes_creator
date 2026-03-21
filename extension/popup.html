@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fragment+Mono&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 300px;
+      background: #0d0d0d;
+      color: rgba(255,255,255,0.75);
+      font-family: 'Fragment Mono', monospace;
+      font-size: 12px;
+      padding: 20px;
+    }
+
+    h1 {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 18px;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 20px;
+      letter-spacing: 0.01em;
+    }
+
+    label {
+      display: block;
+      color: rgba(255,255,255,0.3);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    input {
+      width: 100%;
+      background: #1a1a1a;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 3px;
+      color: rgba(255,255,255,0.8);
+      font-family: 'Fragment Mono', monospace;
+      font-size: 11px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus { border-color: rgba(255,255,255,0.3); }
+    input::placeholder { color: rgba(255,255,255,0.2); }
+
+    #capture-btn {
+      width: 100%;
+      padding: 10px;
+      background: rgba(255,255,255,0.9);
+      color: #0d0d0d;
+      border: none;
+      border-radius: 3px;
+      font-family: 'Fragment Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    #capture-btn:hover { background: #fff; }
+    #capture-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #status {
+      margin-top: 12px;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      min-height: 16px;
+      text-align: center;
+    }
+
+    .status-ok  { color: #5cb85c; }
+    .status-err { color: #e0574f; }
+    .status-info{ color: rgba(255,255,255,0.3); }
+
+    hr {
+      border: none;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      margin: 16px 0;
+    }
+
+    .settings-link {
+      color: rgba(255,255,255,0.2);
+      font-size: 10px;
+      text-decoration: none;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+    }
+
+    .settings-link:hover { color: rgba(255,255,255,0.5); }
+
+    #settings-section { display: none; }
+    #settings-section.open { display: block; }
+
+    .save-btn {
+      background: none;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.5);
+      border-radius: 3px;
+      font-family: 'Fragment Mono', monospace;
+      font-size: 10px;
+      padding: 6px 12px;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      transition: all 0.15s;
+    }
+
+    .save-btn:hover {
+      border-color: rgba(255,255,255,0.4);
+      color: rgba(255,255,255,0.9);
+    }
+  </style>
+</head>
+<body>
+  <h1>vibes</h1>
+
+  <button id="capture-btn">capture visible tab</button>
+  <div id="status" class="status-info"></div>
+
+  <hr/>
+
+  <span class="settings-link" id="toggle-settings">⚙ settings</span>
+
+  <div id="settings-section">
+    <br/>
+    <label>GitHub token</label>
+    <input type="password" id="gh-token" placeholder="ghp_..."/>
+
+    <label>GitHub username</label>
+    <input type="text" id="gh-user" placeholder="your-username"/>
+
+    <label>Repo name</label>
+    <input type="text" id="gh-repo" placeholder="vibes"/>
+
+    <button class="save-btn" id="save-settings">save settings</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
